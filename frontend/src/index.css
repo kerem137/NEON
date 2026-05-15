@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-neon-50: #f0f9ff;
+  --color-neon-100: #e0f2fe;
+  --color-neon-400: #38bdf8;
+  --color-neon-500: #0ea5e9;
+  --color-neon-600: #0284c7;
+  --color-neon-700: #0369a1;
+  --color-neon-900: #0c4a6e;
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #f1f5f9;
+  --color-surface-200: #e2e8f0;
+  --color-surface-700: #334155;
+  --color-surface-800: #1e293b;
+  --color-surface-900: #0f172a;
+  --color-surface-950: #020617;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+}
+
+/* Base reset & dark theme */
+body {
+  @apply bg-surface-950 text-surface-200 antialiased;
+  font-family: var(--font-sans);
+}
+
+#root {
+  min-height: 100vh;
+}

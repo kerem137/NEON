@@ -1,0 +1,116 @@
+# ============================================================================
+# NEON — Docker Compose Orchestration
+# Services: db (PostgreSQL), cache (Redis), api (FastAPI), web (Nginx SPA)
+# ============================================================================
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    container_name: neon-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: neon
+      POSTGRES_USER: neon
+      POSTGRES_PASSWORD: ${NEON_DB_PASSWORD:-neon}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neon -d neon"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - neon-net
+
+  # ── Redis ──────────────────────────────────────────────────────────────
+  cache:
+    image: redis:7-alpine
+    container_name: neon-cache
+    restart: unless-stopped
+    command: >
+      redis-server
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+        --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - neon-net
+
+  # ── Backend API ────────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: neon-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      NEON_DATABASE_URL: "postgresql+asyncpg://neon:${NEON_DB_PASSWORD:-neon}@db:5432/neon"
+      NEON_REDIS_URL: "redis://cache:6379/0"
+      NEON_LLM_API_KEY: "${NEON_LLM_API_KEY:-}"
+      NEON_LLM_DEFAULT_MODEL: "${NEON_LLM_DEFAULT_MODEL:-gemini-2.5-flash}"
+      NEON_API_KEYS: '${NEON_API_KEYS:-{"neon-dev-key-001":"tenant-default"}}'
+      NEON_LOG_LEVEL: "${NEON_LOG_LEVEL:-INFO}"
+      NEON_RATE_LIMIT_MAX: "${NEON_RATE_LIMIT_MAX:-50}"
+      NEON_RATE_LIMIT_WINDOW: "${NEON_RATE_LIMIT_WINDOW:-60}"
+      NEON_CACHE_TTL: "${NEON_CACHE_TTL:-86400}"
+      NEON_AUTO_CREATE_TABLES: "true"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - neon-net
+
+  # ── Frontend Dashboard ─────────────────────────────────────────────────
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: neon-web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost/health || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    networks:
+      - neon-net
+
+# ── Volumes ──────────────────────────────────────────────────────────────
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+
+# ── Network ──────────────────────────────────────────────────────────────
+networks:
+  neon-net:
+    driver: bridge

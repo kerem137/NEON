@@ -1,0 +1,64 @@
+# ============================================================================
+# NEON — .gitignore
+# ============================================================================
+
+# ── Python ──────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+*.whl
+
+# ── Virtual Environments ────────────────────────────────────────────────
+.venv/
+venv/
+ENV/
+env/
+
+# ── Environment Variables (SECRETS) ─────────────────────────────────────
+.env
+.env.local
+.env.*.local
+
+# ── Node / Frontend ─────────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+.npm
+.eslintcache
+
+# ── IDE & Editors ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ── OS Files ────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ── Testing & Coverage ─────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ── Docker ──────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Logs & Debug Output ─────────────────────────────────────────────────
+*.log
+api_logs.txt
+ps_output.txt
+test_output.txt
